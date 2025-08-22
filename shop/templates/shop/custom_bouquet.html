@@ -1,0 +1,358 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personnaliser votre bouquet - Fleur de Passion</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #e83e8c;
+            --primary-light: #f8bbd0;
+            --primary-dark: #c2185b;
+            --accent-color: #9c27b0;
+            --text-color: #333;
+            --background-color: #fafafa;
+        }
+        
+        body {
+            background-color: var(--background-color);
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .navbar-brand {
+            color: white;
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        
+        .custom-bouquet-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .component-section {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            border-radius: 10px;
+            background: var(--background-color);
+        }
+        
+        .component-title {
+            color: var(--primary-dark);
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+        
+        .component-card {
+            border: 2px solid transparent;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .component-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-5px);
+        }
+        
+        .component-card.selected {
+            border-color: var(--primary-color);
+            background-color: var(--primary-light);
+        }
+        
+        .component-image {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+        
+        .component-name {
+            font-weight: bold;
+            color: var(--primary-dark);
+        }
+        
+        .component-price {
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+        
+        .total-price {
+            background: var(--primary-dark);
+            color: white;
+            padding: 1rem;
+            border-radius: 10px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 2rem;
+        }
+        
+        .btn-submit {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            border: none;
+            border-radius: 25px;
+            padding: 12px 30px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+            color: white;
+            width: 100%;
+            margin-top: 1rem;
+        }
+        
+        .btn-submit:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(232, 62, 140, 0.3);
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary-color));
+            color: white;
+        }
+        
+        .preview-section {
+            position: sticky;
+            top: 2rem;
+        }
+        
+        .preview-image {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'flower_list' %}">
+                <i class="fas fa-flower"></i> Fleur de Passion
+            </a>
+            <div class="ms-auto">
+                {% if user.is_authenticated %}
+                    <a class="cart-btn me-3" href="{% url 'order_create' %}">
+                        <i class="fas fa-shopping-basket"></i> Commander
+                    </a>
+                    <a class="cart-btn me-3" href="{% url 'profile' %}">
+                        <i class="fas fa-user"></i> Profil
+                    </a>
+                {% else %}
+                    <a class="cart-btn me-3" href="{% url 'register' %}">
+                        <i class="fas fa-shopping-basket"></i> Commander
+                    </a>
+                    <a class="cart-btn me-3" href="{% url 'login' %}">
+                        <i class="fas fa-sign-in-alt"></i> Connexion
+                    </a>
+                {% endif %}
+                <a class="cart-btn" href="{% url 'cart' %}">
+                    <i class="fas fa-shopping-cart"></i> Panier
+                    {% if cart_items_count > 0 %}
+                        <span class="badge bg-danger">{{ cart_items_count }}</span>
+                    {% endif %}
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="custom-bouquet-container">
+            <h1 class="mb-4">Personnalisez votre bouquet</h1>
+            
+            <form method="post" id="customBouquetForm">
+                {% csrf_token %}
+                <div class="row">
+                    <div class="col-md-8">
+                        <!-- Fleur principale -->
+                        <div class="component-section">
+                            <h3 class="component-title">Fleur principale</h3>
+                            <div class="row">
+                                {% for flower in main_flowers %}
+                                <div class="col-md-4">
+                                    <div class="component-card" data-price="{{ flower.price }}">
+                                        {% if flower.image %}
+                                            <img src="{% static flower.image %}" alt="{{ flower.name }}" class="component-image">
+                                        {% endif %}
+                                        <h5 class="component-name">{{ flower.name }}</h5>
+                                        <p class="component-price">{{ flower.price }} DH</p>
+                                        <p class="small">{{ flower.description }}</p>
+                                        <input type="radio" name="main_flower" value="{{ flower.id }}" required>
+                                        <label>Sélectionner</label>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Fleur secondaire -->
+                        <div class="component-section">
+                            <h3 class="component-title">Fleur secondaire (optionnel)</h3>
+                            <div class="row">
+                                {% for flower in secondary_flowers %}
+                                <div class="col-md-4">
+                                    <div class="component-card" data-price="{{ flower.price }}">
+                                        {% if flower.image %}
+                                            <img src="{% static flower.image %}" alt="{{ flower.name }}" class="component-image">
+                                        {% endif %}
+                                        <h5 class="component-name">{{ flower.name }}</h5>
+                                        <p class="component-price">{{ flower.price }} DH</p>
+                                        <p class="small">{{ flower.description }}</p>
+                                        <input type="radio" name="secondary_flower" value="{{ flower.id }}">
+                                        <label>Sélectionner</label>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Fleur de remplissage -->
+                        <div class="component-section">
+                            <h3 class="component-title">Fleur de remplissage (optionnel)</h3>
+                            <div class="row">
+                                {% for flower in filler_flowers %}
+                                <div class="col-md-4">
+                                    <div class="component-card" data-price="{{ flower.price }}">
+                                        {% if flower.image %}
+                                            <img src="{% static flower.image %}" alt="{{ flower.name }}" class="component-image">
+                                        {% endif %}
+                                        <h5 class="component-name">{{ flower.name }}</h5>
+                                        <p class="component-price">{{ flower.price }} DH</p>
+                                        <p class="small">{{ flower.description }}</p>
+                                        <input type="radio" name="filler_flower" value="{{ flower.id }}">
+                                        <label>Sélectionner</label>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Feuillage -->
+                        <div class="component-section">
+                            <h3 class="component-title">Feuillage (optionnel)</h3>
+                            <div class="row">
+                                {% for greenery in greenery_choices %}
+                                <div class="col-md-4">
+                                    <div class="component-card" data-price="{{ greenery.price }}">
+                                        {% if greenery.image %}
+                                            <img src="{% static greenery.image %}" alt="{{ greenery.name }}" class="component-image">
+                                        {% endif %}
+                                        <h5 class="component-name">{{ greenery.name }}</h5>
+                                        <p class="component-price">{{ greenery.price }} DH</p>
+                                        <p class="small">{{ greenery.description }}</p>
+                                        <input type="radio" name="greenery" value="{{ greenery.id }}">
+                                        <label>Sélectionner</label>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Accessoires -->
+                        <div class="component-section">
+                            <h3 class="component-title">Accessoires (optionnel)</h3>
+                            <div class="row">
+                                {% for accessory in accessories %}
+                                <div class="col-md-4">
+                                    <div class="component-card" data-price="{{ accessory.price }}">
+                                        {% if accessory.image %}
+                                            <img src="{% static accessory.image %}" alt="{{ accessory.name }}" class="component-image">
+                                        {% endif %}
+                                        <h5 class="component-name">{{ accessory.name }}</h5>
+                                        <p class="component-price">{{ accessory.price }} DH</p>
+                                        <p class="small">{{ accessory.description }}</p>
+                                        <input type="radio" name="accessory" value="{{ accessory.id }}">
+                                        <label>Sélectionner</label>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Informations personnelles -->
+                        <div class="component-section">
+                            <h3 class="component-title">Vos informations</h3>
+                            <div class="mb-3">
+                                <label for="id_name" class="form-label">Nom du bouquet</label>
+                                <input type="text" name="name" id="id_name" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="id_customer_name" class="form-label">Votre nom</label>
+                                <input type="text" name="customer_name" id="id_customer_name" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="id_customer_email" class="form-label">Votre email</label>
+                                <input type="email" name="customer_email" id="id_customer_email" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="id_special_instructions" class="form-label">Instructions spéciales</label>
+                                <textarea name="special_instructions" id="id_special_instructions" class="form-control" rows="3"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="preview-section">
+                            <h3 class="component-title">Aperçu de votre bouquet</h3>
+                            <div class="total-price">
+                                Total: <span id="totalPrice">0</span> DH
+                            </div>
+                            <button type="submit" class="btn btn-submit">
+                                <i class="fas fa-check"></i> Créer mon bouquet
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('customBouquetForm');
+            const totalPriceElement = document.getElementById('totalPrice');
+            let totalPrice = 0;
+
+            function updateTotalPrice() {
+                totalPrice = 0;
+                document.querySelectorAll('input[type="radio"]:checked').forEach(function(radio) {
+                    const card = radio.closest('.component-card');
+                    if (card) {
+                        totalPrice += parseFloat(card.dataset.price);
+                    }
+                });
+                totalPriceElement.textContent = totalPrice.toFixed(2);
+            }
+
+            document.querySelectorAll('input[type="radio"]').forEach(function(radio) {
+                radio.addEventListener('change', function() {
+                    const card = this.closest('.component-card');
+                    const section = card.closest('.component-section');
+                    
+                    // Désélectionner les autres cartes dans la même section
+                    section.querySelectorAll('.component-card').forEach(function(otherCard) {
+                        otherCard.classList.remove('selected');
+                    });
+                    
+                    // Sélectionner la carte actuelle
+                    card.classList.add('selected');
+                    
+                    updateTotalPrice();
+                });
+            });
+        });
+    </script>
+</body>
+</html> 

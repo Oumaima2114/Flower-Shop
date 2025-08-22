@@ -1,0 +1,61 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Inscription - Fleur de Passion{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="text-center mb-4">Inscription</h2>
+                <form method="post">
+                    {% csrf_token %}
+                    {% if form.errors %}
+                        <div class="alert alert-danger">
+                            {% for field in form %}
+                                {% for error in field.errors %}
+                                    <p>{{ error }}</p>
+                                {% endfor %}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    <div class="mb-3">
+                        <label for="id_username" class="form-label">Nom d'utilisateur</label>
+                        <input type="text" name="username" id="id_username" class="form-control" required>
+                        <div class="form-text">150 caractères maximum. Lettres, chiffres et @/./+/-/_ uniquement.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_email" class="form-label">Adresse e-mail</label>
+                        <input type="email" name="email" id="id_email" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_password1" class="form-label">Mot de passe</label>
+                        <input type="password" name="password1" id="id_password1" class="form-control" required>
+                        <div class="form-text">
+                            <ul>
+                                <li>Votre mot de passe ne peut pas être trop similaire à vos autres informations personnelles.</li>
+                                <li>Votre mot de passe doit contenir au moins 8 caractères.</li>
+                                <li>Votre mot de passe ne peut pas être un mot de passe couramment utilisé.</li>
+                                <li>Votre mot de passe ne peut pas être entièrement numérique.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_password2" class="form-label">Confirmation du mot de passe</label>
+                        <input type="password" name="password2" id="id_password2" class="form-control" required>
+                        <div class="form-text">Entrez le même mot de passe que précédemment, pour vérification.</div>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-user-plus"></i> S'inscrire
+                        </button>
+                    </div>
+                </form>
+                <div class="text-center mt-3">
+                    <p>Déjà un compte ? <a href="{% url 'login' %}" class="text-decoration-none">Se connecter</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

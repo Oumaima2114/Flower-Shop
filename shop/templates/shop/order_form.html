@@ -1,0 +1,182 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Finaliser la commande - Fleur de Passion{% endblock %}
+
+{% block page_title %}Finaliser votre commande{% endblock %}
+{% block page_description %}Vérifiez votre panier et complétez vos informations de livraison{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Résumé de la commande -->
+    <div class="col-md-4 mb-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-shopping-cart me-2"></i>Résumé de votre commande
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="order-summary">
+                    {% for item in cart_items %}
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
+                        <div>
+                            <h6 class="mb-0">{{ item.flower.name }}</h6>
+                            <small class="text-muted">Quantité: {{ item.quantity }}</small>
+                        </div>
+                        <div class="text-end">
+                            <span class="price">{{ item.total }} €</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+                        <h5 class="mb-0">Total</h5>
+                        <h5 class="mb-0 price">{{ total }} €</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Formulaire de commande -->
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-truck me-2"></i>Informations de livraison
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post" class="needs-validation" novalidate>
+                    {% csrf_token %}
+                    
+                    <div class="row g-3">
+                        <!-- Informations personnelles -->
+                        <div class="col-md-6">
+                            <label for="{{ form.customer_name.id_for_label }}" class="form-label">
+                                <i class="fas fa-user me-2"></i>Nom complet
+                            </label>
+                            {{ form.customer_name }}
+                            {% if form.customer_name.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.customer_name.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="{{ form.customer_email.id_for_label }}" class="form-label">
+                                <i class="fas fa-envelope me-2"></i>Email
+                            </label>
+                            {{ form.customer_email }}
+                            {% if form.customer_email.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.customer_email.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Adresse de livraison -->
+                        <div class="col-12">
+                            <label for="{{ form.address.id_for_label }}" class="form-label">
+                                <i class="fas fa-map-marker-alt me-2"></i>Adresse de livraison
+                            </label>
+                            {{ form.address }}
+                            {% if form.address.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.address.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="{{ form.phone_number.id_for_label }}" class="form-label">
+                                <i class="fas fa-phone me-2"></i>Téléphone
+                            </label>
+                            {{ form.phone_number }}
+                            {% if form.phone_number.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.phone_number.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Instructions spéciales -->
+                        <div class="col-12">
+                            <label for="{{ form.special_instructions.id_for_label }}" class="form-label">
+                                <i class="fas fa-comment-alt me-2"></i>Instructions spéciales
+                            </label>
+                            {{ form.special_instructions }}
+                            <div class="form-text">
+                                Ajoutez des instructions spéciales pour la livraison si nécessaire
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-check-circle me-2"></i>Confirmer la commande
+                        </button>
+                        <a href="{% url 'cart' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Retour au panier
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-label {
+        font-weight: 500;
+        color: var(--primary-dark);
+    }
+
+    .form-control {
+        border-radius: 10px;
+        padding: 12px;
+        border: 2px solid #eee;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.2rem rgba(232, 62, 140, 0.25);
+    }
+
+    .card-header {
+        border-radius: 10px 10px 0 0 !important;
+        padding: 1rem;
+    }
+
+    .order-summary {
+        max-height: 400px;
+        overflow-y: auto;
+    }
+
+    .price {
+        color: var(--primary-color);
+        font-weight: bold;
+    }
+
+    .btn-primary {
+        padding: 12px 25px;
+        font-weight: 600;
+    }
+
+    .btn-outline-secondary {
+        padding: 12px 25px;
+        font-weight: 600;
+    }
+
+    .invalid-feedback {
+        font-size: 0.875rem;
+        color: #dc3545;
+    }
+
+    .form-text {
+        color: #6c757d;
+        font-size: 0.875rem;
+    }
+</style>
+{% endblock %} 
